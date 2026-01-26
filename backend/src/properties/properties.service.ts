@@ -22,6 +22,14 @@ export class PropertiesService {
   findOne(id: number) {
     return this.prisma.property.findUnique({
       where: { id },
+      include: {
+        leases: {
+          include: {
+            tenant: true,
+            agent: true,
+          },
+        },
+      },
     });
   }
 

@@ -74,7 +74,12 @@ export function PropertyList() {
                             {properties.map((property) => (
                                 <tr key={property.id} className="hover:bg-gray-50">
                                     <td className="px-6 py-4 font-medium text-gray-900">
-                                        {property.title}
+                                        <Link
+                                            to={`/properties/${property.id}`}
+                                            className="hover:text-blue-600 hover:underline"
+                                        >
+                                            {property.title}
+                                        </Link>
                                     </td>
                                     <td className="px-6 py-4 text-gray-500">
                                         {property.city}, {property.country}
@@ -100,7 +105,7 @@ export function PropertyList() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <Link
-                                            to={`/properties/${property.id}`}
+                                            to={`/properties/${property.id}/edit`}
                                             className="text-blue-600 hover:text-blue-800"
                                         >
                                             編輯
