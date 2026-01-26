@@ -1,16 +1,24 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MainLayout } from './components/layout/MainLayout';
+import { PropertyList } from './pages/PropertyList';
+import { PropertyForm } from './pages/PropertyForm';
+
 function App() {
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="bg-white p-8 rounded-xl shadow-lg">
-        <h1 className="text-2xl font-bold text-blue-600 mb-4">
-          不動產管理系統
-        </h1>
-        <p className="text-gray-600">
-          系統初始化成功！Tailwind CSS 已啟用。
-        </p>
-      </div>
-    </div>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Navigate to="/properties" replace />} />
+          <Route path="properties" element={<PropertyList />} />
+          <Route path="properties/new" element={<PropertyForm />} />
+          <Route path="properties/:id" element={<PropertyForm />} />
+          <Route path="leases" element={<div>租約管理 (開發中)</div>} />
+          <Route path="tenants" element={<div>房客管理 (開發中)</div>} />
+          <Route path="agents" element={<div>仲介管理 (開發中)</div>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
