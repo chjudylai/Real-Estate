@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// 不動產基本資料 (Properties)
+model Property {
+  id          Int       @id @default(autoincrement())
+  title       String    // 物件名稱/標題
+  country     String    // 國家
+  city        String    // 地區/城市
+  address     String    // 完整地址
+  size_ping   Float     // 坪數
+  cost        Decimal   // 購入成本
+  status      String    // 狀態: AVAILABLE, RENTED, MAINTENANCE
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  images      PropertyImage[]
+  maintenances Maintenance[]
+  leases      Lease[]
+}
+
+// 產權照片 (Property Images)
+model PropertyImage {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  url         String   // 圖片連結 (S3 or Supabase Storage)
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// 修繕紀錄 (Maintenance Records)
+model Maintenance {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  cost        Decimal  // 修繕費用
+  repairDate  DateTime // 修理日期
+  description String   // 修繕說明
+  createdAt   DateTime @default(now())
+
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// 房客 (Tenants)
+model Tenant {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String
+  createdAt DateTime @default(now())
+
+  leases    Lease[]
+}
+
+// 仲介 (Agents)
+model Agent {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String
+  createdAt DateTime @default(now())
+
+  leases    Lease[]
+}
+
+// 租賃契約 (Leases)
+model Lease {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  tenantId    Int
+  agentId     Int?
+  startDate   DateTime
+  endDate     DateTime
+  deposit     Decimal
+  monthlyRent Decimal
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  property    Property @relation(fields: [propertyId], references: [id])
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  agent       Agent?   @relation(fields: [agentId], references: [id])
+}
